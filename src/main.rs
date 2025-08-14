@@ -1,5 +1,3 @@
-// This example test the RP Pico W on board LED.
-
 #![no_std]
 #![no_main]
 #![feature(future_join)]
@@ -36,7 +34,7 @@ async fn initialize_wifi(
     pin29: Peri<'static, PIN_29>,
     pio0: Peri<'static, PIO0>,
     dma: Peri<'static, DMA_CH0>,
-) {
+) -> cyw43::Control<'static> {
     let fw = include_bytes!("../embassy/cyw43-firmware/43439A0.bin");
     let clm = include_bytes!("../embassy/cyw43-firmware/43439A0_clm.bin");
 
@@ -63,6 +61,8 @@ async fn initialize_wifi(
     control
         .set_power_management(cyw43::PowerManagementMode::PowerSave)
         .await;
+
+    return control;
 }
 
 async fn blink_led(mut pin: Output<'static>) {
@@ -74,10 +74,19 @@ async fn blink_led(mut pin: Output<'static>) {
     }
 }
 
+async fn blink_wifi_led(control: &mut cyw43::Control<'static>) {
+    let delay = Duration::from_millis(200);
+    loop {
+        control.gpio_set(0, true).await;
+        Timer::after(delay).await;
+        control.gpio_set(0, false).await;
+        Timer::after(delay).await;
+    }
+}
+
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     let embassy_rp::Peripherals {
-        PIN_0,  // used for LED
         PIN_22, // used for LED
         PIN_23,
         PIN_24,
@@ -88,9 +97,9 @@ async fn main(spawner: Spawner) {
         ..
     } = embassy_rp::init(Default::default());
 
-    initialize_wifi(spawner, PIN_23, PIN_24, PIN_25, PIN_29, PIO0, DMA_CH0).await;
+    let mut control = initialize_wifi(spawner, PIN_23, PIN_24, PIN_25, PIN_29, PIO0, DMA_CH0).await;
     join!(
-        blink_led(Output::new(PIN_0, Level::Low)),
+        blink_wifi_led(&mut control),
         blink_led(Output::new(PIN_22, Level::Low)),
     )
     .await;
