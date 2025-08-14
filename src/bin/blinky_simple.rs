@@ -4,7 +4,8 @@
 use embassy_executor::Spawner;
 use embassy_futures::join::join;
 use embassy_rp::gpio::{Level, Output};
-use embassy_time::{Duration, Timer};
+use embassy_time::Duration;
+use embassy_time::Timer;
 use {defmt_rtt as _, panic_probe as _};
 
 async fn blink_led(mut pin: Output<'static>) {
