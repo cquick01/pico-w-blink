@@ -9,21 +9,17 @@
             "request": "launch",
             "name": "probe-rs Test",
             "cwd": "${workspaceFolder}",
-            "connectUnderReset": true,
+            "connectUnderReset": false,
             "chip": "RP2040",
             "probe": "2e8a:000c",
-            "server": "127.0.0.1:50001",
-            // "runtimeArgs": [
-            //     "dap-server"
-            // ],
             "flashingConfig": {
                 "flashingEnabled": true,
                 "haltAfterReset": true
             },
             "coreConfigs": [
                 {
-                    // "coreIndex": 0,
-                    "programBinary": "./target/thumbv6m-none-eabi/release/clock"
+                    "coreIndex": 0,
+                    "programBinary": "./target/thumbv6m-none-eabi/release/blinky_reuse"
                 }
             ]
         }
